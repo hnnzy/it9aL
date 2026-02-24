@@ -1,29 +1,25 @@
 <?php
 session_start();
 
-// If no session, go back to login
 if (!isset($_SESSION["user"])) {
     header("Location: login.php");
     exit();
 }
 
 $user = $_SESSION["user"];
-$cookieUser = isset($_COOKIE["user_email"]) ? $_COOKIE["user_email"] : "No cookie found";
+$cookieUser = $_COOKIE["user_email"] ?? "No cookie found";
 ?>
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Dashboard</title>
-</head>
-<body>
+<h2>Dashboard</h2>
 
-<h2>Welcome to Dashboard</h2>
+<?php
+// GET usage
+if (isset($_GET["login"])) {
+    echo "<p style='color:green;'>Login successful!</p>";
+}
+?>
 
 <p><strong>Session User:</strong> <?php echo $user; ?></p>
 <p><strong>Cookie User:</strong> <?php echo $cookieUser; ?></p>
 
 <a href="logout.php">Logout</a>
-
-</body>
-</html>

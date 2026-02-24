@@ -1,56 +1,56 @@
 <?php
 session_start();
 
-$error = "";
+$loginErr = "";
+$email = "";
+
+// Get registered user safely
+$registered_email = $_SESSION["registered_email"] ?? "";
+$registered_password = $_SESSION["registered_password"] ?? "";
+
+// Cookie autofill
+if (isset($_COOKIE["user_email"])) {
+    $email = $_COOKIE["user_email"];
+}
+
+// Show GET message
+if (isset($_GET["status"]) && $_GET["status"] == "registered") {
+    echo "<p style='color:green;'>Signup successful. Please login.</p>";
+}
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     $email = $_POST["email"];
     $password = $_POST["password"];
 
-    // Simple login (for activity only)
-    if ($email == "admin@gmail.com" && $password == "12345678") {
+    if ($email == $registered_email && $password == $registered_password) {
 
-        // Create SESSION
+        // Session login
         $_SESSION["user"] = $email;
 
-        // Create COOKIE (expires in 1 hour)
+        // Cookie (1 hour)
         setcookie("user_email", $email, time() + 3600, "/");
 
-        // Redirect to dashboard
-        header("Location: dashboard.php");
+        header("Location: dashboard.php?login=success");
         exit();
 
     } else {
-        $error = "Invalid email or password";
+        $loginErr = "Invalid email or password";
     }
 }
 ?>
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Login</title>
-</head>
-<body>
-
 <h2>Login</h2>
-
 <form method="POST">
-    Email:<br>
-    <input type="text" name="email"><br><br>
+Email:<br>
+<input type="text" name="email" value="<?php echo $email; ?>"><br><br>
 
-    Password:<br>
-    <input type="password" name="password"><br><br>
+Password:<br>
+<input type="password" name="password"><br><br>
 
-    <button type="submit">Login</button>
+<button type="submit">Login</button>
 </form>
 
-<p style="color:red;"><?php echo $error; ?></p>
+<p style="color:red;"><?php echo $loginErr; ?></p>
 
-<p>Test Account:<br>
-Email: admin@gmail.com<br>
-Password: 12345678</p>
-
-</body>
-</html>
+<a href="signup.php">Create Account</a>
